@@ -1,0 +1,11 @@
+name: cospace_shared
+description: Shared design tokens and constants for CoSpace mobile app.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ">=3.0.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter

@@ -1,0 +1,83 @@
+@import "tailwindcss";
+
+/* Design tokens Warm Slate & Terracotta — disinkronkan dengan shared/design-tokens/tokens.json */
+:root {
+  --color-primary: #1E3A5F;
+  --color-primary-hover: #162D4B;
+  --color-primary-foreground: #FFFFFF;
+
+  --color-secondary: #2E6F7E;
+  --color-secondary-hover: #245864;
+  --color-secondary-foreground: #FFFFFF;
+
+  --color-accent: #C2571A;
+  --color-accent-hover: #A64814;
+  --color-accent-foreground: #FFFFFF;
+
+  --color-background: #F8F9FA;
+  --color-surface: #FFFFFF;
+  --color-border: #E2E8F0;
+
+  --color-text-primary: #1A202C;
+  --color-text-secondary: #4A5568;
+
+  --color-success: #15803D;
+  --color-success-surface: #ECFDF5;
+  --color-success-text: #14532D;
+
+  --color-warning: #B45309;
+  --color-warning-surface: #FFFBEB;
+  --color-warning-text: #78350F;
+
+  --color-danger: #B91C1C;
+  --color-danger-surface: #FEF2F2;
+  --color-danger-text: #7F1D1D;
+
+  --color-info: #0369A1;
+  --color-info-surface: #F0F9FF;
+  --color-info-text: #0C4A6E;
+
+  --color-disabled: #64748B;
+  --color-disabled-surface: #E2E8F0;
+  --color-disabled-text: #334155;
+}
+
+@theme inline {
+  --color-primary: var(--color-primary);
+  --color-primary-hover: var(--color-primary-hover);
+  --color-primary-foreground: var(--color-primary-foreground);
+  --color-secondary: var(--color-secondary);
+  --color-secondary-hover: var(--color-secondary-hover);
+  --color-secondary-foreground: var(--color-secondary-foreground);
+  --color-accent: var(--color-accent);
+  --color-accent-hover: var(--color-accent-hover);
+  --color-accent-foreground: var(--color-accent-foreground);
+  --color-background: var(--color-background);
+  --color-surface: var(--color-surface);
+  --color-border: var(--color-border);
+  --color-text-primary: var(--color-text-primary);
+  --color-text-secondary: var(--color-text-secondary);
+  --color-success: var(--color-success);
+  --color-success-surface: var(--color-success-surface);
+  --color-success-text: var(--color-success-text);
+  --color-warning: var(--color-warning);
+  --color-warning-surface: var(--color-warning-surface);
+  --color-warning-text: var(--color-warning-text);
+  --color-danger: var(--color-danger);
+  --color-danger-surface: var(--color-danger-surface);
+  --color-danger-text: var(--color-danger-text);
+  --color-info: var(--color-info);
+  --color-info-surface: var(--color-info-surface);
+  --color-info-text: var(--color-info-text);
+  --color-disabled: var(--color-disabled);
+  --color-disabled-surface: var(--color-disabled-surface);
+  --color-disabled-text: var(--color-disabled-text);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+body {
+  background: var(--color-background);
+  color: var(--color-text-primary);
+  font-family: var(--font-sans), system-ui, sans-serif;
+}
