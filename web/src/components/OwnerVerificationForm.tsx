@@ -266,7 +266,7 @@ export function OwnerVerificationForm({
         <button
           type="submit"
           disabled={submitting}
-          className="min-h-[44px] w-full rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary-hover disabled:opacity-60"
+          className="font-heading min-h-[44px] w-full rounded-[12px] bg-terracotta px-5 py-2.5 text-sm font-semibold text-accent-foreground shadow-[0_2px_8px_rgba(194,87,26,0.22)] transition hover:bg-terracotta-hover disabled:opacity-60"
         >
           {submitting
             ? "Mengunggah Dokumen..."

@@ -138,22 +138,24 @@ export function OwnerWalletClient({
   return (
     <div className="mx-auto max-w-5xl space-y-6">
       <div>
-        <h2 className="text-xl font-bold text-primary">Saldo & Pencairan Dana</h2>
-        <p className="text-sm text-text-secondary">
+        <h1 className="font-heading text-[22px] font-bold text-ink">
+          Saldo & Pencairan Dana
+        </h1>
+        <p className="mt-0.5 text-sm text-text-secondary">
           Saldo bertambah otomatis (97%) setiap kali booking atau membership dibayar lunas.
         </p>
       </div>
 
-      {/* Kartu Saldo */}
-      <section className="rounded-xl border border-border bg-surface p-6 shadow-sm">
-        <p className="text-xs font-semibold uppercase tracking-wide text-secondary">
-          Saldo Dapat Dicairkan
+      {/* Kartu Saldo (Pola Gradient Terracotta 5.1) */}
+      <section className="rounded-[20px] bg-gradient-to-br from-terracotta to-terracotta-hover p-6 text-white">
+        <p className="text-xs font-semibold uppercase tracking-wide text-white/85">
+          Saldo Tersedia
         </p>
-        <p className="mt-2 text-3xl font-bold text-accent">
+        <p className="font-heading mt-2 text-3xl font-bold tracking-tight">
           {formatRupiah(balance)}
         </p>
-        <p className="mt-1 text-xs text-text-secondary">
-          Permintaan pencairan diproses transfer bank manual oleh pengembang.
+        <p className="mt-1.5 text-xs text-white/85">
+          Setelah dipotong komisi platform 3% · Pencairan diproses ke rekening bank terdaftar.
         </p>
       </section>
 
@@ -172,11 +174,11 @@ export function OwnerWalletClient({
         </div>
       )}
 
-      {/* Form Ajukan Pencairan */}
-      <section className="rounded-xl border border-border bg-surface p-6 shadow-sm">
-        <h3 className="mb-4 text-base font-bold text-primary">
+      {/* Form Ajukan Pencairan (Pola Kartu Putih 3.3) */}
+      <section className="rounded-[18px] border border-border bg-surface p-6">
+        <h2 className="font-heading mb-4 text-base font-bold text-ink">
           Ajukan Pencairan Saldo
-        </h3>
+        </h2>
         <form onSubmit={handleSubmit} className="grid gap-4 sm:grid-cols-2">
           <div>
             <label
@@ -256,7 +258,7 @@ export function OwnerWalletClient({
             <button
               type="submit"
               disabled={submitting || balance <= 0}
-              className="min-h-[44px] rounded-lg bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary-hover disabled:opacity-60"
+              className="font-heading min-h-[44px] rounded-[12px] bg-terracotta px-6 py-2 text-sm font-semibold text-accent-foreground shadow-[0_2px_8px_rgba(194,87,26,0.22)] transition hover:bg-terracotta-hover disabled:opacity-60"
             >
               {submitting ? "Mengajukan..." : "Ajukan Pencairan"}
             </button>
@@ -266,15 +268,15 @@ export function OwnerWalletClient({
 
       {/* Riwayat Pencairan */}
       <section className="space-y-3">
-        <h3 className="text-base font-bold text-primary">
+        <h2 className="font-heading text-base font-bold text-ink">
           Riwayat Permintaan Pencairan
-        </h3>
+        </h2>
         {requests.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-border bg-surface p-8 text-center text-sm text-text-secondary">
+          <div className="rounded-[18px] border border-dashed border-border bg-surface p-8 text-center text-sm text-text-secondary">
             Belum ada riwayat permintaan pencairan dana.
           </div>
         ) : (
-          <div className="overflow-x-auto rounded-xl border border-border bg-surface shadow-sm">
+          <div className="overflow-x-auto rounded-[18px] border border-border bg-surface">
             <table className="w-full min-w-[640px] text-left text-sm">
               <thead className="border-b border-border bg-background text-xs uppercase text-text-secondary">
                 <tr>

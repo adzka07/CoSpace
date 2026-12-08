@@ -36,6 +36,39 @@ export function OwnerRoomsManager({
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
+  const [searchQuery, setSearchQuery] = useState("");
+  const [filterType, setFilterType] = useState<string>("");
+  const [sortBy, setSortBy] = useState<"name" | "price_asc" | "price_desc">("name");
+
+  const filteredRooms = rooms
+    .filter((room) => {
+      if (filterType && room.type !== filterType) return false;
+      if (
+        searchQuery.trim() &&
+        !`${room.name} ${room.city} ${room.address}`
+          .toLowerCase()
+          .includes(searchQuery.trim().toLowerCase())
+      ) {
+        return false;
+      }
+      return true;
+    })
+    .sort((a, b) => {
+      if (sortBy === "price_asc") return Number(a.price) - Number(b.price);
+      if (sortBy === "price_desc") return Number(b.price) - Number(a.price);
+      return a.name.localeCompare(b.name);
+    });
+
+  function getGradientForType(roomType: RoomType): string {
+    if (roomType === "meeting_room") {
+      return "from-navy to-primary-hover";
+    }
+    if (roomType === "private_office") {
+      return "from-terracotta to-terracotta-hover";
+    }
+    return "from-teal to-secondary-hover";
+  }
+
   function openCreateForm() {
     setEditingRoom(null);
     setName("");
@@ -245,18 +278,67 @@ export function OwnerRoomsManager({
     <div className="mx-auto max-w-6xl space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 className="text-xl font-bold text-primary">Kelola Ruangan</h2>
-          <p className="text-sm text-text-secondary">
-            Tambah, ubah, atau hapus ruang kerja yang Anda sewakan di CoSpace.
+          <h1 className="font-heading text-[22px] font-bold text-ink">
+            Kelola Ruangan
+          </h1>
+          <p className="mt-0.5 text-sm text-text-secondary">
+            {rooms.length} ruangan terdaftar · tayang di katalog CoSpace
           </p>
         </div>
         <button
           type="button"
           onClick={openCreateForm}
-          className="min-h-[44px] rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition hover:bg-primary-hover"
+          className="font-heading min-h-[44px] rounded-[12px] bg-terracotta px-5 py-2 text-sm font-semibold text-accent-foreground shadow-[0_2px_8px_rgba(194,87,26,0.22)] transition hover:bg-terracotta-hover"
         >
           + Tambah Ruangan
         </button>
+      </div>
+
+      {/* Bar Pencarian & Filter (Mockup 5.2) */}
+      <div className="flex flex-col gap-3 sm:flex-row">
+        <div className="relative flex-1">
+          <svg
+            aria-hidden="true"
+            className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-text-secondary"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+          >
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.3-4.3" />
+          </svg>
+          <input
+            type="search"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Cari ruangan..."
+            className="min-h-[44px] w-full rounded-[12px] border border-border bg-surface pl-10 pr-4 text-sm text-ink focus:border-navy focus:outline-none"
+          />
+        </div>
+        <select
+          aria-label="Filter tipe ruangan"
+          value={filterType}
+          onChange={(e) => setFilterType(e.target.value)}
+          className="min-h-[44px] rounded-[12px] border border-border bg-surface px-4 text-sm font-medium text-ink focus:border-navy focus:outline-none"
+        >
+          <option value="">Semua Tipe</option>
+          <option value="hot_desk">Hot Desk</option>
+          <option value="meeting_room">Meeting Room</option>
+          <option value="private_office">Private Office</option>
+        </select>
+        <select
+          aria-label="Urutkan ruangan"
+          value={sortBy}
+          onChange={(e) =>
+            setSortBy(e.target.value as "name" | "price_asc" | "price_desc")
+          }
+          className="min-h-[44px] rounded-[12px] border border-border bg-surface px-4 text-sm font-medium text-ink focus:border-navy focus:outline-none"
+        >
+          <option value="name">Urutkan: Nama A–Z</option>
+          <option value="price_asc">Harga Terendah</option>
+          <option value="price_desc">Harga Tertinggi</option>
+        </select>
       </div>
 
       {errorMsg && (
@@ -450,7 +532,7 @@ export function OwnerRoomsManager({
               <button
                 type="submit"
                 disabled={saving}
-                className="min-h-[44px] rounded-lg bg-primary px-6 py-2 text-sm font-semibold text-primary-foreground transition hover:bg-primary-hover disabled:opacity-60"
+                className="font-heading min-h-[44px] rounded-[12px] bg-terracotta px-6 py-2 text-sm font-semibold text-accent-foreground transition hover:bg-terracotta-hover disabled:opacity-60"
               >
                 {saving ? "Menyimpan..." : editingRoom ? "Simpan Perubahan" : "Simpan Ruangan"}
               </button>
@@ -459,30 +541,40 @@ export function OwnerRoomsManager({
         </section>
       )}
 
-      {rooms.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-border bg-surface p-10 text-center">
-          <p className="text-base font-semibold text-text-primary">
-            Belum ada ruangan terdaftar
+      {filteredRooms.length === 0 ? (
+        <div className="rounded-[18px] border border-dashed border-border bg-surface p-10 text-center">
+          <p className="font-heading text-base font-bold text-ink">
+            {rooms.length === 0
+              ? "Belum ada ruangan terdaftar"
+              : "Tidak ada ruangan yang cocok dengan pencarian"}
           </p>
           <p className="mt-1 text-sm text-text-secondary">
-            Tambahkan ruangan pertama Anda agar mulai tampil di katalog Pengguna.
+            {rooms.length === 0
+              ? "Tambahkan ruangan pertama Anda agar mulai tampil di katalog Pengguna."
+              : "Ubah kata kunci atau filter tipe ruangan untuk melihat semua ruangan."}
           </p>
-          <button
-            type="button"
-            onClick={openCreateForm}
-            className="mt-4 min-h-[44px] rounded-lg bg-accent px-5 py-2 text-sm font-semibold text-accent-foreground hover:bg-accent-hover"
-          >
-            + Tambah Ruangan Pertama
-          </button>
+          {rooms.length === 0 && (
+            <button
+              type="button"
+              onClick={openCreateForm}
+              className="font-heading mt-4 min-h-[44px] rounded-[12px] bg-terracotta px-5 py-2 text-sm font-semibold text-accent-foreground hover:bg-terracotta-hover"
+            >
+              + Tambah Ruangan Pertama
+            </button>
+          )}
         </div>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {rooms.map((room) => (
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {filteredRooms.map((room) => (
             <article
               key={room.id}
-              className="flex flex-col overflow-hidden rounded-xl border border-border bg-surface shadow-sm"
+              className="group flex flex-col overflow-hidden rounded-[18px] border border-border bg-surface transition-all duration-150 hover:border-teal/40 hover:shadow-[0_6px_20px_rgba(30,58,95,0.06)]"
             >
-              <div className="aspect-video w-full bg-background">
+              <div
+                className={`relative aspect-[16/10] w-full bg-gradient-to-br ${getGradientForType(
+                  room.type
+                )}`}
+              >
                 {room.photo_url ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
@@ -491,70 +583,98 @@ export function OwnerRoomsManager({
                     className="h-full w-full object-cover"
                   />
                 ) : (
-                  <div className="flex h-full items-center justify-center text-xs font-medium text-text-secondary">
-                    Belum ada foto
+                  <div className="flex h-full items-center justify-center text-white/45">
+                    <svg
+                      aria-hidden="true"
+                      className="h-9 w-9"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.6"
+                    >
+                      <rect x="3" y="3" width="18" height="18" rx="3" />
+                      <circle cx="8.5" cy="8.5" r="1.5" />
+                      <path d="m21 15-5-5L5 21" />
+                    </svg>
                   </div>
                 )}
+                <span className="absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-success-surface px-2.5 py-1 text-[11px] font-semibold text-success-text">
+                  <span className="h-2 w-2 rounded-full bg-success" />
+                  Aktif
+                </span>
               </div>
 
-              <div className="flex flex-1 flex-col p-4">
+              <div className="flex flex-1 flex-col p-5">
                 <div className="flex items-start justify-between gap-2">
-                  <span className="rounded-full bg-info-surface px-2.5 py-0.5 text-xs font-semibold text-info-text">
-                    {formatRoomTypeLabel(room.type)}
-                  </span>
+                  <h3 className="font-heading text-base font-bold text-ink">
+                    {room.name}
+                  </h3>
                   <span className="text-xs font-medium text-text-secondary">
                     {room.city}
                   </span>
                 </div>
 
-                <h3 className="mt-2 text-base font-bold text-primary">
-                  {room.name}
-                </h3>
-                <p className="mt-1 text-xs text-text-secondary line-clamp-2">
-                  {room.address}
-                </p>
-
-                <div className="mt-3 flex items-baseline justify-between border-t border-border pt-3">
-                  <span className="text-base font-bold text-accent">
-                    {formatRupiah(Number(room.price))}
-                    <span className="text-xs font-normal text-text-secondary">
-                      /jam
-                    </span>
+                <div className="mt-2 flex flex-wrap items-center gap-2">
+                  <span className="rounded-full bg-background px-2.5 py-0.5 text-xs font-semibold text-navy">
+                    {formatRoomTypeLabel(room.type)}
                   </span>
-                  <span className="text-xs font-medium text-text-secondary">
-                    Kapasitas {room.capacity} org
+                  <span className="inline-flex items-center gap-1 text-xs font-medium text-text-secondary">
+                    <svg
+                      aria-hidden="true"
+                      className="h-3.5 w-3.5"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                    >
+                      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                      <circle cx="9" cy="7" r="4" />
+                    </svg>
+                    {room.capacity} kapasitas
                   </span>
                 </div>
 
-                {Array.isArray(room.facilities) && room.facilities.length > 0 && (
-                  <div className="mt-2 flex flex-wrap gap-1">
-                    {room.facilities.slice(0, 4).map((fac, idx) => (
-                      <span
-                        key={`${room.id}-fac-${idx}`}
-                        className="rounded bg-background px-2 py-0.5 text-[11px] text-text-secondary"
-                      >
-                        {fac}
-                      </span>
-                    ))}
-                  </div>
-                )}
+                <p className="mt-2 line-clamp-2 text-xs text-text-secondary">
+                  {room.address}
+                </p>
 
-                <div className="mt-4 flex gap-2 pt-2">
-                  <button
-                    type="button"
-                    onClick={() => openEditForm(room)}
-                    className="min-h-[44px] flex-1 rounded-lg border border-border bg-surface px-3 py-2 text-sm font-semibold text-text-primary hover:bg-background"
-                  >
-                    Ubah
-                  </button>
-                  <button
-                    type="button"
-                    disabled={deletingId === room.id}
-                    onClick={() => handleSoftDelete(room)}
-                    className="min-h-[44px] rounded-lg border border-danger bg-danger-surface px-3 py-2 text-sm font-semibold text-danger-text hover:opacity-90 disabled:opacity-60"
-                  >
-                    {deletingId === room.id ? "Menghapus..." : "Hapus"}
-                  </button>
+                <div className="mt-auto flex items-center justify-between border-t border-border pt-4">
+                  <span className="font-heading text-base font-bold text-terracotta">
+                    {formatRupiah(Number(room.price))}
+                    <span className="font-sans text-xs font-normal text-text-secondary">
+                      /jam
+                    </span>
+                  </span>
+
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => openEditForm(room)}
+                      aria-label={`Ubah ${room.name}`}
+                      className="inline-flex h-9 items-center gap-1.5 rounded-[10px] border border-border bg-background px-3 text-xs font-semibold text-ink transition hover:border-navy hover:bg-surface"
+                    >
+                      <svg
+                        aria-hidden="true"
+                        className="h-3.5 w-3.5"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                      >
+                        <path d="M12 20h9" />
+                        <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
+                      </svg>
+                      Ubah
+                    </button>
+                    <button
+                      type="button"
+                      disabled={deletingId === room.id}
+                      onClick={() => handleSoftDelete(room)}
+                      className="inline-flex h-9 items-center rounded-[10px] border border-danger/30 bg-danger-surface px-3 text-xs font-semibold text-danger-text transition hover:bg-danger/10 disabled:opacity-60"
+                    >
+                      {deletingId === room.id ? "..." : "Hapus"}
+                    </button>
+                  </div>
                 </div>
               </div>
             </article>

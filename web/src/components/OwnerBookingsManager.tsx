@@ -192,10 +192,10 @@ export function OwnerBookingsManager({
     <div className="mx-auto max-w-6xl space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 className="text-xl font-bold text-primary">
-            Kalender & Kelola Booking
-          </h2>
-          <p className="text-sm text-text-secondary">
+          <h1 className="font-heading text-[22px] font-bold text-ink">
+            Booking & Kalender
+          </h1>
+          <p className="mt-0.5 text-sm text-text-secondary">
             Pantau reservasi masuk secara real-time atau catat tamu walk-in.
           </p>
         </div>
@@ -203,7 +203,7 @@ export function OwnerBookingsManager({
           type="button"
           disabled={rooms.length === 0}
           onClick={() => setWalkinOpen((prev) => !prev)}
-          className="min-h-[44px] rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-accent-foreground hover:bg-accent-hover disabled:opacity-60"
+          className="font-heading min-h-[44px] rounded-[12px] bg-terracotta px-5 py-2 text-sm font-semibold text-accent-foreground shadow-[0_2px_8px_rgba(194,87,26,0.22)] transition hover:bg-terracotta-hover disabled:opacity-60"
         >
           {walkinOpen ? "Tutup Form Walk-in" : "+ Input Booking Walk-in"}
         </button>

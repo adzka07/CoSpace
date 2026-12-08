@@ -174,10 +174,10 @@ export function BookingHistoryClient({
             key={tab.key}
             type="button"
             onClick={() => setFilter(tab.key)}
-            className={`min-h-[44px] rounded-lg border px-4 py-2 text-sm font-medium transition ${
+            className={`font-heading min-h-[40px] rounded-full border px-4 py-1.5 text-xs font-semibold transition ${
               filter === tab.key
-                ? "border-primary bg-primary text-primary-foreground"
-                : "border-border bg-surface text-text-primary hover:bg-background"
+                ? "border-terracotta bg-terracotta text-accent-foreground"
+                : "border-border bg-surface text-ink hover:bg-background"
             }`}
           >
             {tab.label}
@@ -188,15 +188,15 @@ export function BookingHistoryClient({
       {errorMsg && (
         <div
           role="alert"
-          className="rounded-lg border border-danger bg-danger-surface p-3 text-sm text-danger-text"
+          className="rounded-[12px] border border-danger/30 bg-danger-surface p-3 text-sm text-danger-text"
         >
           {errorMsg}
         </div>
       )}
 
       {filtered.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-border bg-surface p-10 text-center">
-          <p className="text-base font-semibold text-text-primary">
+        <div className="rounded-[18px] border border-dashed border-border bg-surface p-10 text-center">
+          <p className="font-heading text-base font-bold text-ink">
             Belum ada riwayat booking
           </p>
           <p className="mt-1 text-sm text-text-secondary">
@@ -204,7 +204,7 @@ export function BookingHistoryClient({
           </p>
           <Link
             href="/rooms"
-            className="mt-4 inline-flex min-h-[44px] items-center rounded-lg bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground"
+            className="font-heading mt-4 inline-flex min-h-[44px] items-center rounded-[12px] bg-terracotta px-5 py-2 text-sm font-semibold text-accent-foreground hover:bg-terracotta-hover"
           >
             Cari Ruangan
           </Link>
@@ -214,58 +214,82 @@ export function BookingHistoryClient({
           {filtered.map((b) => {
             const meta = STATUS_META[b.status];
             const cancellable = canCancelBooking(b);
+            const thumbGradient =
+              b.rooms?.type === "meeting_room"
+                ? "from-navy to-primary-hover"
+                : b.rooms?.type === "private_office"
+                  ? "from-terracotta to-terracotta-hover"
+                  : "from-teal to-secondary-hover";
             return (
               <article
                 key={b.id}
-                className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border bg-surface p-5 shadow-sm"
+                className="flex flex-wrap items-center justify-between gap-4 rounded-[18px] border border-border bg-surface p-4 transition-all duration-150 hover:border-teal/40"
               >
-                <div className="space-y-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span
-                      className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${meta.badgeClass}`}
+                <div className="flex items-center gap-4">
+                  <div
+                    className={`hidden h-16 w-20 shrink-0 items-center justify-center rounded-[12px] bg-gradient-to-br text-white/70 sm:flex ${thumbGradient}`}
+                  >
+                    <svg
+                      aria-hidden="true"
+                      className="h-6 w-6"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.8"
                     >
-                      {meta.label}
-                    </span>
+                      <rect x="4" y="2" width="16" height="20" rx="2" />
+                      <path d="M9 22v-4h6v4" />
+                    </svg>
+                  </div>
+                  <div className="space-y-1">
                     {b.rooms?.type && (
-                      <span className="text-xs text-text-secondary">
-                        {formatRoomTypeLabel(b.rooms.type)} • {b.rooms.city}
-                      </span>
+                      <p className="text-xs font-medium text-teal">
+                        {formatRoomTypeLabel(b.rooms.type)} · {b.rooms.city}
+                      </p>
+                    )}
+                    <h3 className="font-heading text-base font-bold text-ink">
+                      {b.rooms?.name ?? "Ruangan"}
+                    </h3>
+                    <p className="text-xs text-text-secondary sm:text-sm">
+                      {formatTanggalIndonesia(`${b.date}T00:00:00+07:00`)} ·{" "}
+                      {b.start_time.slice(0, 5)}–{b.end_time.slice(0, 5)} WIB
+                    </p>
+                    {b.rooms?.price !== undefined && (
+                      <p className="font-heading text-xs font-bold text-terracotta">
+                        {formatRupiah(Number(b.rooms.price))}/jam
+                      </p>
                     )}
                   </div>
-                  <h3 className="text-base font-bold text-primary">
-                    {b.rooms?.name ?? "Ruangan"}
-                  </h3>
-                  <p className="text-sm text-text-secondary">
-                    {formatTanggalIndonesia(`${b.date}T00:00:00+07:00`)} •{" "}
-                    {b.start_time.slice(0, 5)} - {b.end_time.slice(0, 5)} WIB
-                  </p>
-                  {b.rooms?.price !== undefined && (
-                    <p className="text-xs font-semibold text-accent">
-                      Tarif dasar: {formatRupiah(Number(b.rooms.price))}/jam
-                    </p>
-                  )}
                 </div>
 
-                {cancellable && (
-                  <div className="flex flex-wrap gap-2">
-                    <button
-                      type="button"
-                      disabled={cancellingId === b.id}
-                      onClick={() => void handleCancel(b, true)}
-                      className="min-h-[44px] rounded-lg border border-primary bg-surface px-3 py-2 text-xs font-semibold text-primary hover:bg-background disabled:opacity-60"
-                    >
-                      Jadwalkan Ulang
-                    </button>
-                    <button
-                      type="button"
-                      disabled={cancellingId === b.id}
-                      onClick={() => void handleCancel(b, false)}
-                      className="min-h-[44px] rounded-lg border border-danger bg-danger-surface px-3 py-2 text-xs font-semibold text-danger-text disabled:opacity-60"
-                    >
-                      {cancellingId === b.id ? "Membatalkan..." : "Batalkan"}
-                    </button>
-                  </div>
-                )}
+                <div className="flex flex-col items-end gap-2.5">
+                  <span
+                    className={`rounded-full px-3 py-1 text-xs font-semibold ${meta.badgeClass}`}
+                  >
+                    {meta.label}
+                  </span>
+
+                  {cancellable && (
+                    <div className="flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        disabled={cancellingId === b.id}
+                        onClick={() => void handleCancel(b, true)}
+                        className="font-heading min-h-[38px] rounded-[10px] border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-ink hover:bg-background disabled:opacity-60"
+                      >
+                        Jadwalkan Ulang
+                      </button>
+                      <button
+                        type="button"
+                        disabled={cancellingId === b.id}
+                        onClick={() => void handleCancel(b, false)}
+                        className="font-heading min-h-[38px] rounded-[10px] border border-danger/30 bg-danger-surface px-3 py-1.5 text-xs font-semibold text-danger-text disabled:opacity-60"
+                      >
+                        {cancellingId === b.id ? "Membatalkan..." : "Batalkan"}
+                      </button>
+                    </div>
+                  )}
+                </div>
               </article>
             );
           })}

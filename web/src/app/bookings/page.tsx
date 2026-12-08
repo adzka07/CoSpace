@@ -29,17 +29,26 @@ export default async function BookingsHistoryPage() {
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="border-b border-border bg-surface px-6 py-4">
+      <header className="bg-navy px-6 py-4 text-white">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-4">
-          <div className="flex items-center gap-4">
-            <Link href="/" className="text-xl font-bold text-primary">
-              CoSpace
+          <div className="flex items-center gap-5">
+            <Link href="/" className="flex items-center gap-2">
+              <span className="h-2.5 w-2.5 rounded-full bg-terracotta" />
+              <span className="font-heading text-lg font-bold text-white">
+                CoSpace
+              </span>
             </Link>
             <Link
               href="/rooms"
-              className="text-sm font-medium text-text-secondary hover:text-primary"
+              className="text-sm font-medium text-white/80 hover:text-white"
             >
               Katalog
+            </Link>
+            <Link
+              href="/membership"
+              className="text-sm font-medium text-white/80 hover:text-white"
+            >
+              Membership
             </Link>
           </div>
           <LogoutButton />
@@ -48,7 +57,9 @@ export default async function BookingsHistoryPage() {
 
       <main className="mx-auto max-w-5xl space-y-6 p-4 sm:p-6">
         <div>
-          <h1 className="text-2xl font-bold text-primary">Riwayat Booking</h1>
+          <h1 className="font-heading text-[22px] font-bold text-ink">
+            Riwayat Booking
+          </h1>
           <p className="mt-1 text-sm text-text-secondary">
             Pantau status reservasi Anda secara real-time atau batalkan minimal 2 jam sebelum mulai.
           </p>

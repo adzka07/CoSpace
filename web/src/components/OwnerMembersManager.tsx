@@ -63,8 +63,10 @@ export function OwnerMembersManager({
   return (
     <div className="mx-auto max-w-6xl space-y-6">
       <div>
-        <h2 className="text-xl font-bold text-primary">Kelola Data Member</h2>
-        <p className="text-sm text-text-secondary">
+        <h1 className="font-heading text-[22px] font-bold text-ink">
+          Kelola Data Member
+        </h1>
+        <p className="mt-0.5 text-sm text-text-secondary">
           Lihat, verifikasi, atau nonaktifkan keanggotaan member coworking space Anda.
         </p>
       </div>
@@ -84,14 +86,14 @@ export function OwnerMembersManager({
         </div>
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface p-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-[18px] border border-border bg-surface p-4">
         <input
           type="search"
           aria-label="Cari nama member"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Cari nama member..."
-          className="min-h-[44px] w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text-primary sm:max-w-xs"
+          className="min-h-[44px] w-full rounded-[12px] border border-border bg-surface px-3.5 py-2 text-sm text-ink focus:border-navy focus:outline-none sm:max-w-xs"
         />
         <div className="flex gap-2">
           {(["semua", "aktif", "kedaluwarsa"] as const).map((key) => (
@@ -99,10 +101,10 @@ export function OwnerMembersManager({
               key={key}
               type="button"
               onClick={() => setStatusFilter(key)}
-              className={`min-h-[44px] rounded-lg border px-3 py-2 text-xs font-semibold capitalize ${
+              className={`font-heading min-h-[40px] rounded-full border px-4 py-1.5 text-xs font-semibold capitalize transition ${
                 statusFilter === key
-                  ? "border-primary bg-primary text-primary-foreground"
-                  : "border-border bg-surface text-text-primary"
+                  ? "border-terracotta bg-terracotta text-accent-foreground"
+                  : "border-border bg-surface text-text-primary hover:bg-background"
               }`}
             >
               {key}
@@ -112,13 +114,13 @@ export function OwnerMembersManager({
       </div>
 
       {filtered.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-border bg-surface p-10 text-center">
-          <p className="text-base font-semibold text-text-primary">
+        <div className="rounded-[18px] border border-dashed border-border bg-surface p-10 text-center">
+          <p className="font-heading text-base font-bold text-ink">
             Belum ada data member
           </p>
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-xl border border-border bg-surface shadow-sm">
+        <div className="overflow-x-auto rounded-[18px] border border-border bg-surface">
           <table className="w-full min-w-[640px] text-left text-sm">
             <thead className="border-b border-border bg-background text-xs uppercase text-text-secondary">
               <tr>

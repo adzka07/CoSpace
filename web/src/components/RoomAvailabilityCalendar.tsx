@@ -295,11 +295,11 @@ export function RoomAvailabilityCalendar({
           Memuat ketersediaan...
         </p>
       ) : (
-        <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4">
+        <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-4">
           {OPERATIONAL_HOURS.map((hour) => {
             const isBooked = unavailableHours.has(hour);
             const isSelected = selectedHours.includes(hour);
-            const label = `${padHour(hour)} - ${padHour(hour + 1)}`;
+            const label = `${padHour(hour)}–${padHour(hour + 1)}`;
 
             return (
               <button
@@ -307,21 +307,21 @@ export function RoomAvailabilityCalendar({
                 type="button"
                 disabled={isBooked}
                 onClick={() => toggleHour(hour)}
-                className={`flex min-h-[52px] flex-col items-start justify-center rounded-lg border px-3 py-2 text-left transition ${
+                className={`flex min-h-[56px] flex-col items-center justify-center rounded-[12px] border px-3 py-2 text-center transition ${
                   isBooked
-                    ? "cursor-not-allowed border-border bg-disabled-surface text-disabled-text"
+                    ? "cursor-not-allowed border-dashed border-border bg-disabled-surface text-disabled-text"
                     : isSelected
-                      ? "border-primary bg-primary text-primary-foreground"
-                      : "border-border bg-surface text-text-primary hover:border-primary"
+                      ? "border-navy bg-navy text-white"
+                      : "border-border bg-surface text-ink hover:border-navy"
                 }`}
               >
-                <span className="text-xs font-bold">{label}</span>
-                <span className="text-[11px]">
+                <span className="font-heading text-xs font-bold">{label}</span>
+                <span className="mt-0.5 text-[11px]">
                   {isBooked
-                    ? "✕ Sudah Dipesan"
+                    ? "Terisi"
                     : isSelected
-                      ? "✓ Dipilih"
-                      : "○ Tersedia"}
+                      ? "Dipilih"
+                      : "Tersedia"}
                 </span>
               </button>
             );
@@ -338,10 +338,10 @@ export function RoomAvailabilityCalendar({
       <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border-t border-border pt-4">
         <div>
           <p className="text-xs text-text-secondary">
-            Total ({selectedHours.length} jam dipilih
-            {selectedHours.length > 0 ? `: ${startTimeStr} - ${endTimeStr}` : ""})
+            Total {selectedHours.length} jam
+            {selectedHours.length > 0 ? ` · ${startTimeStr}–${endTimeStr} WIB` : ""}
           </p>
-          <p className="text-lg font-bold text-accent">
+          <p className="font-heading text-xl font-bold text-terracotta">
             {formatRupiah(totalEstimate)}
           </p>
         </div>
@@ -350,50 +350,74 @@ export function RoomAvailabilityCalendar({
           type="button"
           disabled={selectedHours.length === 0 || !contiguousValid}
           onClick={() => setConfirmOpen(true)}
-          className="min-h-[44px] rounded-lg bg-accent px-5 py-2 text-sm font-semibold text-accent-foreground transition hover:bg-accent-hover disabled:cursor-not-allowed disabled:bg-disabled disabled:text-primary-foreground"
+          className="font-heading min-h-[46px] rounded-[12px] bg-terracotta px-6 py-2.5 text-sm font-semibold text-accent-foreground shadow-[0_2px_8px_rgba(194,87,26,0.22)] transition hover:bg-terracotta-hover disabled:cursor-not-allowed disabled:bg-disabled-surface disabled:text-disabled-text disabled:shadow-none"
         >
-          {selectedHours.length === 0
-            ? "Pilih Slot Jam"
-            : "Lanjut Booking & Bayar"}
+          {selectedHours.length === 0 ? "Pilih Slot Jam" : "Lanjutkan"}
         </button>
       </div>
 
+      {/* Ringkasan Booking sebelum membuka Midtrans Snap (Mockup 3.3) */}
       {confirmOpen && (
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-text-primary/50 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-ink/50 p-4"
         >
-          <div className="w-full max-w-md space-y-4 rounded-xl border border-border bg-surface p-6 shadow-lg">
-            <h3 className="text-lg font-bold text-primary">
-              Konfirmasi Booking
-            </h3>
-            <div className="space-y-1 text-sm text-text-secondary">
-              <p>
-                Ruangan: <strong className="text-text-primary">{roomName}</strong>
-              </p>
-              <p>
-                Tanggal: <strong className="text-text-primary">{selectedDate}</strong>
-              </p>
-              <p>
-                Waktu:{" "}
-                <strong className="text-text-primary">
-                  {startTimeStr} - {endTimeStr} WIB
-                </strong>
-              </p>
-              <p>
-                Total Biaya:{" "}
-                <strong className="text-accent">
-                  {formatRupiah(totalEstimate)}
-                </strong>
+          <div className="w-full max-w-md space-y-4 rounded-[20px] border border-border bg-surface p-6">
+            <div>
+              <h3 className="font-heading text-lg font-bold text-ink">
+                Ringkasan Booking
+              </h3>
+              <p className="mt-0.5 text-xs text-text-secondary">
+                Periksa detail jadwal sebelum melanjutkan ke Midtrans Snap.
               </p>
             </div>
-            <div className="flex justify-end gap-3 pt-2">
+
+            <div className="space-y-2.5 rounded-[14px] border border-border bg-background p-4 text-sm">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-text-secondary">Ruangan</span>
+                <span className="font-heading font-bold text-ink">
+                  {roomName}
+                </span>
+              </div>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-text-secondary">Jadwal</span>
+                <span className="font-semibold text-ink">
+                  {selectedDate} · {startTimeStr}–{endTimeStr}
+                </span>
+              </div>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-text-secondary">Durasi</span>
+                <span className="font-semibold text-ink">
+                  {selectedHours.length} jam
+                </span>
+              </div>
+              <div className="flex items-center justify-between gap-2 border-t border-border pt-2.5">
+                <span className="font-heading font-bold text-ink">
+                  Total bayar
+                </span>
+                <span className="font-heading text-lg font-bold text-terracotta">
+                  {formatRupiah(totalEstimate)}
+                </span>
+              </div>
+            </div>
+
+            {/* Kotak peringatan kuning konsisten (Mockup 3.3) */}
+            <div className="flex items-start gap-2.5 rounded-[12px] border border-warning/30 bg-warning-surface p-3 text-xs text-warning-text">
+              <span aria-hidden="true" className="mt-0.5 text-sm">
+                ⚠
+              </span>
+              <p>
+                Selesaikan pembayaran dalam 60 menit melalui Midtrans Snap, atau slot ruangan akan dilepas otomatis untuk pengguna lain.
+              </p>
+            </div>
+
+            <div className="flex justify-end gap-3 pt-1">
               <button
                 type="button"
                 disabled={submitting}
                 onClick={() => setConfirmOpen(false)}
-                className="min-h-[44px] rounded-lg border border-border bg-surface px-4 py-2 text-sm font-medium text-text-primary"
+                className="font-heading min-h-[44px] rounded-[12px] border border-border bg-surface px-4 py-2 text-sm font-semibold text-ink hover:bg-background"
               >
                 Batal
               </button>
@@ -401,9 +425,9 @@ export function RoomAvailabilityCalendar({
                 type="button"
                 disabled={submitting}
                 onClick={() => void handleConfirmBooking()}
-                className="min-h-[44px] rounded-lg bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary-hover disabled:opacity-60"
+                className="font-heading min-h-[44px] rounded-[12px] bg-terracotta px-5 py-2 text-sm font-semibold text-accent-foreground shadow-[0_2px_8px_rgba(194,87,26,0.22)] transition hover:bg-terracotta-hover disabled:opacity-60"
               >
-                {submitting ? "Memproses..." : "Konfirmasi & Bayar"}
+                {submitting ? "Memproses..." : "Lanjutkan ke Pembayaran"}
               </button>
             </div>
           </div>

@@ -4,8 +4,10 @@ import 'package:qr_flutter/qr_flutter.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/format/app_format.dart';
+import '../../core/widgets/room_card.dart';
+import '../../core/widgets/status_badge.dart';
 
-/// Layar Riwayat Booking Pengguna dengan pembaruan Realtime & pembatalan (F-07, F-08).
+/// Layar Riwayat Booking Pengguna dengan pembaruan Realtime & pembatalan (Bagian 6: pola 3.1 + 5.1).
 class BookingHistoryScreen extends StatefulWidget {
   const BookingHistoryScreen({super.key});
 
@@ -101,6 +103,9 @@ class _BookingHistoryScreenState extends State<BookingHistoryScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.xl),
+        ),
         title: const Text('Batalkan Booking?'),
         content: const Text(
           'Slot ruangan akan dilepas kembali untuk pengguna lain.',
@@ -111,6 +116,10 @@ class _BookingHistoryScreenState extends State<BookingHistoryScreen> {
             child: const Text('Tidak'),
           ),
           ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.danger,
+              minimumSize: const Size(120, 42),
+            ),
             onPressed: () => Navigator.of(ctx).pop(true),
             child: const Text('Ya, Batalkan'),
           ),
@@ -133,39 +142,48 @@ class _BookingHistoryScreenState extends State<BookingHistoryScreen> {
     }
   }
 
-  ({String label, Color bg, Color fg}) _statusBadge(String status) {
-    switch (status) {
-      case 'menunggu_bayar':
-        return (
-          label: '⏳ Menunggu Bayar',
-          bg: AppColors.warningSurface,
-          fg: AppColors.warningText,
-        );
-      case 'terkonfirmasi':
-        return (
-          label: '✓ Terkonfirmasi',
-          bg: AppColors.successSurface,
-          fg: AppColors.successText,
-        );
-      case 'berlangsung':
-        return (
-          label: '● Berlangsung',
-          bg: AppColors.infoSurface,
-          fg: AppColors.infoText,
-        );
-      case 'selesai':
-        return (
-          label: '✓ Selesai',
-          bg: AppColors.disabledSurface,
-          fg: AppColors.disabledText,
-        );
-      default:
-        return (
-          label: '✕ Dibatalkan',
-          bg: AppColors.dangerSurface,
-          fg: AppColors.dangerText,
-        );
-    }
+  void _showCheckinQr(String bookingId, String roomName) {
+    final qrData = 'cospace:checkin:v1:$bookingId';
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.xl),
+        ),
+        title: Text('QR Check-in · $roomName', textAlign: TextAlign.center),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(AppSpacing.smMd),
+              decoration: BoxDecoration(
+                color: AppColors.surface,
+                borderRadius: BorderRadius.circular(AppRadius.lg),
+                border: Border.all(color: AppColors.border),
+              ),
+              child: QrImageView(
+                data: qrData,
+                version: QrVersions.auto,
+                size: 180,
+                backgroundColor: AppColors.surface,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.smMd),
+            Text(
+              'Tunjukkan QR ini ke Owner saat tiba di lokasi.',
+              textAlign: TextAlign.center,
+              style: Theme.of(ctx).textTheme.bodySmall,
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('Tutup'),
+          ),
+        ],
+      ),
+    );
   }
 
   @override
@@ -182,163 +200,247 @@ class _BookingHistoryScreenState extends State<BookingHistoryScreen> {
     }).toList();
 
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.fromLTRB(
+        Padding(
+          padding: EdgeInsets.fromLTRB(
             AppSpacing.md,
+            MediaQuery.of(context).padding.top + AppSpacing.md,
             AppSpacing.md,
-            AppSpacing.md,
-            AppSpacing.xs,
+            AppSpacing.smMd,
           ),
-          child: Row(
+          child: Text(
+            'Riwayat Booking',
+            style: Theme.of(context).textTheme.headlineMedium,
+          ),
+        ),
+        SizedBox(
+          height: 38,
+          child: ListView(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
             children: [
               for (final item in [
                 ('semua', 'Semua'),
                 ('aktif', 'Aktif'),
                 ('selesai', 'Selesai'),
                 ('dibatalkan', 'Dibatalkan'),
-              ])
-                Padding(
-                  padding: const EdgeInsets.only(right: AppSpacing.xs),
-                  child: ChoiceChip(
-                    label: Text(item.$2),
-                    selected: _filter == item.$1,
-                    onSelected: (_) => setState(() => _filter = item.$1),
+              ]) ...[
+                Material(
+                  color: _filter == item.$1
+                      ? AppColors.terracotta
+                      : AppColors.surface,
+                  borderRadius: BorderRadius.circular(AppRadius.full),
+                  child: InkWell(
+                    onTap: () => setState(() => _filter = item.$1),
+                    borderRadius: BorderRadius.circular(AppRadius.full),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.md,
+                        vertical: AppSpacing.sm,
+                      ),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(AppRadius.full),
+                        border: Border.all(
+                          color: _filter == item.$1
+                              ? AppColors.terracotta
+                              : AppColors.border,
+                          width: 1.2,
+                        ),
+                      ),
+                      alignment: Alignment.center,
+                      child: Text(
+                        item.$2,
+                        style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                              color: _filter == item.$1
+                                  ? AppColors.accentForeground
+                                  : AppColors.ink,
+                            ),
+                      ),
+                    ),
                   ),
                 ),
+                const SizedBox(width: AppSpacing.sm),
+              ],
             ],
           ),
         ),
+        const SizedBox(height: AppSpacing.sm),
         Expanded(
           child: _loading
-              ? const Center(child: CircularProgressIndicator())
+              ? const Center(
+                  child: CircularProgressIndicator(color: AppColors.terracotta),
+                )
               : _errorMsg != null
-                  ? Center(child: Text(_errorMsg!))
+                  ? Center(
+                      child: Text(
+                        _errorMsg!,
+                        style: const TextStyle(color: AppColors.dangerText),
+                      ),
+                    )
                   : filtered.isEmpty
-                      ? const Center(child: Text('Belum ada riwayat booking.'))
+                      ? Center(
+                          child: Text(
+                            'Belum ada riwayat booking.',
+                            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                  color: AppColors.slate,
+                                ),
+                          ),
+                        )
                       : RefreshIndicator(
+                          color: AppColors.terracotta,
                           onRefresh: _loadBookings,
                           child: ListView.separated(
                             padding: const EdgeInsets.all(AppSpacing.md),
                             itemCount: filtered.length,
                             separatorBuilder: (_, _) =>
-                                const SizedBox(height: AppSpacing.sm),
+                                const SizedBox(height: AppSpacing.smMd),
                             itemBuilder: (context, idx) {
                               final b = filtered[idx];
                               final room =
                                   b['rooms'] as Map<String, dynamic>?;
+                              final roomName =
+                                  (room?['name'] as String?) ?? 'Ruangan';
+                              final roomType =
+                                  (room?['type'] as String?) ?? 'hot_desk';
                               final status = (b['status'] as String?) ?? '';
-                              final badge = _statusBadge(status);
                               final cancellable = _canCancel(b);
+                              final gradientColors =
+                                  RoomCard.placeholderGradientForType(roomType);
 
-                              return Card(
-                                child: Padding(
-                                  padding: const EdgeInsets.all(AppSpacing.md),
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Container(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 8,
-                                          vertical: 3,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          color: badge.bg,
-                                          borderRadius: BorderRadius.circular(
-                                            AppRadius.sm,
-                                          ),
-                                        ),
-                                        child: Text(
-                                          badge.label,
-                                          style: TextStyle(
-                                            fontSize: 12,
-                                            fontWeight: FontWeight.w600,
-                                            color: badge.fg,
-                                          ),
-                                        ),
-                                      ),
-                                      const SizedBox(height: AppSpacing.xs),
-                                      Text(
-                                        (room?['name'] as String?) ?? 'Ruangan',
-                                        style: const TextStyle(
-                                          fontSize: 16,
-                                          fontWeight: FontWeight.bold,
-                                          color: AppColors.primary,
-                                        ),
-                                      ),
-                                      Text(
-                                        '${b['date']} • ${(b['start_time'] as String).substring(0, 5)} - ${(b['end_time'] as String).substring(0, 5)} WIB',
-                                        style: const TextStyle(
-                                          color: AppColors.textSecondary,
-                                        ),
-                                      ),
-                                      if (room?['price'] != null)
-                                        Text(
-                                          '${AppFormat.rupiah((room!['price'] as num).toDouble())}/jam',
-                                          style: const TextStyle(
-                                            fontSize: 12,
-                                            fontWeight: FontWeight.w600,
-                                            color: AppColors.accent,
-                                          ),
-                                        ),
-                                      if (status == 'terkonfirmasi') ...[
-                                        const SizedBox(height: AppSpacing.sm),
-                                        ElevatedButton.icon(
-                                          onPressed: () {
-                                            final qrData =
-                                                'cospace:checkin:v1:${b['id']}';
-                                            showDialog<void>(
-                                              context: context,
-                                              builder: (ctx) => AlertDialog(
-                                                title: const Text('QR Check-in'),
-                                                content: Column(
-                                                  mainAxisSize: MainAxisSize.min,
-                                                  children: [
-                                                    SizedBox(
-                                                      width: 180,
-                                                      height: 180,
-                                                      child: QrImageView(
-                                                        data: qrData,
-                                                        version: QrVersions.auto,
-                                                        backgroundColor:
-                                                            AppColors.surface,
-                                                      ),
-                                                    ),
-                                                    const SizedBox(height: 8),
-                                                    const Text(
-                                                      'Tunjukkan QR ini ke Owner saat tiba di lokasi.',
-                                                      textAlign: TextAlign.center,
-                                                      style: TextStyle(fontSize: 12),
-                                                    ),
-                                                  ],
-                                                ),
-                                                actions: [
-                                                  TextButton(
-                                                    onPressed: () =>
-                                                        Navigator.of(ctx).pop(),
-                                                    child: const Text('Tutup'),
-                                                  ),
-                                                ],
-                                              ),
-                                            );
-                                          },
-                                          icon: const Icon(Icons.qr_code),
-                                          label: const Text('Tampilkan QR Check-in'),
-                                        ),
-                                      ],
-                                      if (cancellable) ...[
-                                        const SizedBox(height: AppSpacing.sm),
-                                        OutlinedButton(
-                                          onPressed: () => _cancelBooking(
-                                            b['id'] as String,
-                                          ),
-                                          child: const Text('Batalkan Booking'),
-                                        ),
-                                      ],
-                                    ],
+                              return Container(
+                                padding: const EdgeInsets.all(AppSpacing.md),
+                                decoration: BoxDecoration(
+                                  color: AppColors.surface,
+                                  borderRadius:
+                                      BorderRadius.circular(AppRadius.xl),
+                                  border: Border.all(
+                                    color: AppColors.border,
+                                    width: 1.2,
                                   ),
+                                ),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Row(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        // Foto kecil / thumbnail ruangan (Bagian 6)
+                                        Container(
+                                          width: 56,
+                                          height: 56,
+                                          decoration: BoxDecoration(
+                                            gradient: LinearGradient(
+                                              begin: Alignment.topLeft,
+                                              end: Alignment.bottomRight,
+                                              colors: gradientColors,
+                                            ),
+                                            borderRadius: BorderRadius.circular(
+                                              AppRadius.md,
+                                            ),
+                                          ),
+                                          child: Icon(
+                                            Icons.meeting_room_outlined,
+                                            size: 24,
+                                            color: AppColors.primaryForeground
+                                                .withValues(alpha: 0.8),
+                                          ),
+                                        ),
+                                        const SizedBox(width: AppSpacing.smMd),
+                                        Expanded(
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              Text(
+                                                roomName,
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: Theme.of(context)
+                                                    .textTheme
+                                                    .titleMedium,
+                                              ),
+                                              const SizedBox(height: 2),
+                                              Text(
+                                                '${b['date']} · ${(b['start_time'] as String).substring(0, 5)}–${(b['end_time'] as String).substring(0, 5)}',
+                                                style: Theme.of(context)
+                                                    .textTheme
+                                                    .bodySmall,
+                                              ),
+                                              if (room?['price'] != null) ...[
+                                                const SizedBox(height: 4),
+                                                Text(
+                                                  '${AppFormat.rupiah((room!['price'] as num).toDouble())}/jam',
+                                                  style: Theme.of(context)
+                                                      .textTheme
+                                                      .labelMedium
+                                                      ?.copyWith(
+                                                        color:
+                                                            AppColors.terracotta,
+                                                        fontWeight:
+                                                            FontWeight.w700,
+                                                      ),
+                                                ),
+                                              ],
+                                            ],
+                                          ),
+                                        ),
+                                        const SizedBox(width: AppSpacing.sm),
+                                        StatusBadge.fromStatus(status),
+                                      ],
+                                    ),
+                                    if (status == 'terkonfirmasi' ||
+                                        cancellable) ...[
+                                      const Padding(
+                                        padding: EdgeInsets.symmetric(
+                                          vertical: AppSpacing.smMd,
+                                        ),
+                                        child: Divider(),
+                                      ),
+                                      Row(
+                                        children: [
+                                          if (status == 'terkonfirmasi')
+                                            Expanded(
+                                              child: ElevatedButton.icon(
+                                                onPressed: () => _showCheckinQr(
+                                                  b['id'] as String,
+                                                  roomName,
+                                                ),
+                                                style: ElevatedButton.styleFrom(
+                                                  minimumSize:
+                                                      const Size(0, 42),
+                                                ),
+                                                icon: const Icon(
+                                                  Icons.qr_code,
+                                                  size: 18,
+                                                ),
+                                                label: const Text('QR Check-in'),
+                                              ),
+                                            ),
+                                          if (status == 'terkonfirmasi' &&
+                                              cancellable)
+                                            const SizedBox(width: AppSpacing.sm),
+                                          if (cancellable)
+                                            OutlinedButton(
+                                              onPressed: () => _cancelBooking(
+                                                b['id'] as String,
+                                              ),
+                                              style: OutlinedButton.styleFrom(
+                                                foregroundColor:
+                                                    AppColors.dangerText,
+                                                side: BorderSide(
+                                                  color: AppColors.danger
+                                                      .withValues(alpha: 0.35),
+                                                ),
+                                                minimumSize: const Size(0, 42),
+                                              ),
+                                              child: const Text('Batalkan'),
+                                            ),
+                                        ],
+                                      ),
+                                    ],
+                                  ],
                                 ),
                               );
                             },

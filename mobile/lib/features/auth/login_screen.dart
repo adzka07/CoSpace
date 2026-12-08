@@ -94,30 +94,51 @@ class _LoginScreenState extends State<LoginScreen> {
         final error = widget.authController.errorMessage;
 
         return Scaffold(
+          backgroundColor: AppColors.cream,
           body: SafeArea(
             child: Center(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.all(AppSpacing.lg),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text(
-                      'CoSpace',
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                            color: AppColors.primary,
-                            fontWeight: FontWeight.bold,
+                padding: const EdgeInsets.all(AppSpacing.mdLg),
+                child: Material(
+                  color: AppColors.surface,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(AppRadius.xxl),
+                    side: const BorderSide(color: AppColors.border, width: 1.2),
+                  ),
+                  clipBehavior: Clip.antiAlias,
+                  child: Padding(
+                    padding: const EdgeInsets.all(AppSpacing.lg),
+                    child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Container(
+                            width: 10,
+                            height: 10,
+                            decoration: const BoxDecoration(
+                              color: AppColors.terracotta,
+                              shape: BoxShape.circle,
+                            ),
                           ),
-                    ),
-                    const SizedBox(height: AppSpacing.xs),
-                    Text(
-                      'Masuk atau daftar menggunakan email & kode OTP',
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            color: AppColors.textSecondary,
+                          const SizedBox(width: AppSpacing.sm),
+                          Text(
+                            'CoSpace',
+                            style: Theme.of(context)
+                                .textTheme
+                                .headlineMedium
+                                ?.copyWith(color: AppColors.navy),
                           ),
-                    ),
-                    const SizedBox(height: AppSpacing.lg),
+                        ],
+                      ),
+                      const SizedBox(height: AppSpacing.xs),
+                      Text(
+                        'Masuk atau daftar dengan email OTP atau Google',
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                      const SizedBox(height: AppSpacing.lg),
                     if (error != null) ...[
                       Container(
                         padding: const EdgeInsets.all(AppSpacing.sm),
@@ -266,6 +287,8 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                     ],
                   ],
+                ),
+                  ),
                 ),
               ),
             ),

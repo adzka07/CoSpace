@@ -82,10 +82,10 @@ export function OwnerReportsClient({
     <div className="mx-auto max-w-6xl space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 className="text-xl font-bold text-primary">
+          <h1 className="font-heading text-[22px] font-bold text-ink">
             Laporan Transaksi & Ekspor CSV
-          </h2>
-          <p className="text-sm text-text-secondary">
+          </h1>
+          <p className="mt-0.5 text-sm text-text-secondary">
             Ringkasan pendapatan booking dan membership khusus milik Anda.
           </p>
         </div>
@@ -94,34 +94,34 @@ export function OwnerReportsClient({
           type="button"
           onClick={exportCsv}
           disabled={filtered.length === 0}
-          className="min-h-[44px] rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary-hover disabled:opacity-60"
+          className="font-heading min-h-[44px] rounded-[12px] bg-terracotta px-5 py-2 text-sm font-semibold text-accent-foreground shadow-[0_2px_8px_rgba(194,87,26,0.22)] transition hover:bg-terracotta-hover disabled:opacity-60"
         >
           Unduh Laporan CSV
         </button>
       </div>
 
       <section className="grid gap-4 sm:grid-cols-3">
-        <div className="rounded-xl border border-border bg-surface p-4">
-          <p className="text-xs text-text-secondary">Total Kotor (Lunas)</p>
-          <p className="mt-1 text-xl font-bold text-primary">
+        <div className="rounded-[18px] border border-border bg-surface p-5">
+          <p className="text-xs font-medium text-text-secondary">Total Kotor (Lunas)</p>
+          <p className="font-heading mt-2 text-2xl font-bold text-ink">
             {formatRupiah(totalGross)}
           </p>
         </div>
-        <div className="rounded-xl border border-border bg-surface p-4">
-          <p className="text-xs text-text-secondary">Komisi Platform (3%)</p>
-          <p className="mt-1 text-xl font-bold text-text-secondary">
+        <div className="rounded-[18px] border border-border bg-surface p-5">
+          <p className="text-xs font-medium text-text-secondary">Komisi Platform (3%)</p>
+          <p className="font-heading mt-2 text-2xl font-bold text-text-secondary">
             {formatRupiah(totalFee)}
           </p>
         </div>
-        <div className="rounded-xl border border-border bg-surface p-4">
-          <p className="text-xs text-text-secondary">Pendapatan Bersih Owner</p>
-          <p className="mt-1 text-xl font-bold text-accent">
+        <div className="rounded-[18px] border border-border bg-surface p-5">
+          <p className="text-xs font-medium text-text-secondary">Pendapatan Bersih Owner</p>
+          <p className="font-heading mt-2 text-2xl font-bold text-terracotta">
             {formatRupiah(totalNet)}
           </p>
         </div>
       </section>
 
-      <section className="flex flex-wrap items-end gap-3 rounded-xl border border-border bg-surface p-4">
+      <section className="flex flex-wrap items-end gap-3 rounded-[18px] border border-border bg-surface p-4">
         <div>
           <label
             htmlFor="report-start"

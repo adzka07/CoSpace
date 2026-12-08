@@ -153,11 +153,19 @@ function LoginForm() {
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-background p-4">
-      <div className="w-full max-w-md rounded-xl border border-border bg-surface p-6 shadow-sm sm:p-8">
+      <div className="w-full max-w-md rounded-[20px] border border-border bg-surface p-6 sm:p-8">
         <div className="mb-6 text-center">
-          <h1 className="text-2xl font-bold text-primary">Masuk ke CoSpace</h1>
+          <div className="mb-2 inline-flex items-center gap-2">
+            <span className="h-3 w-3 rounded-full bg-terracotta" />
+            <span className="font-heading text-lg font-bold text-navy">
+              CoSpace
+            </span>
+          </div>
+          <h1 className="font-heading text-[22px] font-bold text-ink">
+            Masuk ke Akun Anda
+          </h1>
           <p className="mt-1 text-sm text-text-secondary">
-            Gunakan email dan kode OTP tanpa kata sandi
+            Gunakan email & kode OTP atau akun Google Anda
           </p>
         </div>
 
@@ -299,7 +307,7 @@ function LoginForm() {
             <button
               type="submit"
               disabled={loading || googleLoading}
-              className="min-h-[44px] w-full rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition hover:bg-primary-hover disabled:opacity-60"
+              className="font-heading min-h-[46px] w-full rounded-[12px] bg-terracotta px-4 py-2.5 text-sm font-semibold text-accent-foreground shadow-[0_2px_8px_rgba(194,87,26,0.22)] transition hover:bg-terracotta-hover disabled:opacity-60"
             >
               {loading ? "Mengirim OTP..." : "Kirim Kode OTP"}
             </button>
@@ -368,7 +376,7 @@ function LoginForm() {
             <button
               type="submit"
               disabled={loading}
-              className="min-h-[44px] w-full rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground transition hover:bg-primary-hover disabled:opacity-60"
+              className="font-heading min-h-[46px] w-full rounded-[12px] bg-terracotta px-4 py-2.5 text-sm font-semibold text-accent-foreground shadow-[0_2px_8px_rgba(194,87,26,0.22)] transition hover:bg-terracotta-hover disabled:opacity-60"
             >
               {loading ? "Memverifikasi..." : "Verifikasi & Masuk"}
             </button>

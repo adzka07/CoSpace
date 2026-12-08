@@ -116,10 +116,23 @@ export function RoomCatalog({
     setFacilityFilter("");
   }
 
+  function getRoomGradient(type: RoomType): string {
+    if (type === "meeting_room") return "from-navy to-primary-hover";
+    if (type === "private_office") return "from-terracotta to-terracotta-hover";
+    return "from-teal to-secondary-hover";
+  }
+
+  const TYPE_CHIPS: Array<{ value: RoomType | ""; label: string }> = [
+    { value: "", label: "Semua" },
+    { value: "hot_desk", label: "Hot Desk" },
+    { value: "meeting_room", label: "Meeting Room" },
+    { value: "private_office", label: "Private Office" },
+  ];
+
   return (
     <div className="space-y-6">
-      {/* Search & Filter Bar */}
-      <section className="rounded-xl border border-border bg-surface p-4 shadow-sm sm:p-5">
+      {/* Floating Search & Filter Bar (Mockup 3.1) */}
+      <section className="rounded-[20px] border border-border bg-surface p-4 shadow-[0_8px_24px_rgba(30,58,95,0.08)] sm:p-5">
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
           <div className="sm:col-span-2">
             <label
@@ -128,14 +141,27 @@ export function RoomCatalog({
             >
               Cari Nama Ruangan
             </label>
-            <input
-              id="catalog-search"
-              type="search"
-              value={searchInput}
-              onChange={(e) => setSearchInput(e.target.value)}
-              placeholder="Contoh: Merapi, Meeting..."
-              className="min-h-[44px] w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text-primary focus:border-primary focus:outline-none"
-            />
+            <div className="relative">
+              <svg
+                aria-hidden="true"
+                className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-text-secondary"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+              >
+                <circle cx="11" cy="11" r="8" />
+                <path d="m21 21-4.3-4.3" />
+              </svg>
+              <input
+                id="catalog-search"
+                type="search"
+                value={searchInput}
+                onChange={(e) => setSearchInput(e.target.value)}
+                placeholder="Cari ruangan, kota, atau tipe..."
+                className="min-h-[44px] w-full rounded-[12px] border border-border bg-surface pl-10 pr-3 py-2 text-sm text-ink focus:border-navy focus:outline-none"
+              />
+            </div>
           </div>
 
           <div>
@@ -149,7 +175,7 @@ export function RoomCatalog({
               id="filter-city"
               value={selectedCity}
               onChange={(e) => setSelectedCity(e.target.value)}
-              className="min-h-[44px] w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text-primary focus:border-primary focus:outline-none"
+              className="min-h-[44px] w-full rounded-[12px] border border-border bg-surface px-3 py-2 text-sm text-ink focus:border-navy focus:outline-none"
             >
               <option value="">Semua Kota</option>
               {availableCities.map((c) => (
@@ -157,26 +183,6 @@ export function RoomCatalog({
                   {c}
                 </option>
               ))}
-            </select>
-          </div>
-
-          <div>
-            <label
-              htmlFor="filter-type"
-              className="mb-1 block text-xs font-medium text-text-secondary"
-            >
-              Tipe Ruangan
-            </label>
-            <select
-              id="filter-type"
-              value={selectedType}
-              onChange={(e) => setSelectedType(e.target.value as RoomType | "")}
-              className="min-h-[44px] w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text-primary focus:border-primary focus:outline-none"
-            >
-              <option value="">Semua Tipe</option>
-              <option value="hot_desk">Hot Desk</option>
-              <option value="meeting_room">Meeting Room</option>
-              <option value="private_office">Private Office</option>
             </select>
           </div>
 
@@ -194,7 +200,7 @@ export function RoomCatalog({
               value={minCapacity}
               onChange={(e) => setMinCapacity(e.target.value)}
               placeholder="Mis. 4"
-              className="min-h-[44px] w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text-primary focus:border-primary focus:outline-none"
+              className="min-h-[44px] w-full rounded-[12px] border border-border bg-surface px-3 py-2 text-sm text-ink focus:border-navy focus:outline-none"
             />
           </div>
 
@@ -213,42 +219,88 @@ export function RoomCatalog({
               value={maxPrice}
               onChange={(e) => setMaxPrice(e.target.value)}
               placeholder="Mis. 150000"
-              className="min-h-[44px] w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text-primary focus:border-primary focus:outline-none"
+              className="min-h-[44px] w-full rounded-[12px] border border-border bg-surface px-3 py-2 text-sm text-ink focus:border-navy focus:outline-none"
             />
           </div>
-        </div>
 
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-          <div className="w-full sm:max-w-xs">
+          <div>
+            <label
+              htmlFor="filter-facility"
+              className="mb-1 block text-xs font-medium text-text-secondary"
+            >
+              Fasilitas
+            </label>
             <input
+              id="filter-facility"
               type="text"
               aria-label="Filter fasilitas"
               value={facilityFilter}
               onChange={(e) => setFacilityFilter(e.target.value)}
-              placeholder="Filter fasilitas (mis. Proyektor, WiFi)"
-              className="min-h-[44px] w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-text-primary focus:border-primary focus:outline-none"
+              placeholder="WiFi, Proyektor..."
+              className="min-h-[44px] w-full rounded-[12px] border border-border bg-surface px-3 py-2 text-sm text-ink focus:border-navy focus:outline-none"
             />
+          </div>
+        </div>
+
+        {/* Horizontal Filter Chips (Mockup 3.1: aktif Terracotta solid, nonaktif outline tipis) */}
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
+          <div className="flex flex-wrap gap-2">
+            {TYPE_CHIPS.map((chip) => {
+              const active = selectedType === chip.value;
+              return (
+                <button
+                  key={chip.label}
+                  type="button"
+                  onClick={() => setSelectedType(chip.value)}
+                  className={`font-heading min-h-[38px] rounded-full border px-4 py-1.5 text-xs font-semibold transition ${
+                    active
+                      ? "border-terracotta bg-terracotta text-accent-foreground"
+                      : "border-border bg-surface text-ink hover:bg-background"
+                  }`}
+                >
+                  {chip.label}
+                </button>
+              );
+            })}
           </div>
           <button
             type="button"
             onClick={resetFilters}
-            className="min-h-[44px] rounded-lg border border-border bg-surface px-4 py-2 text-sm font-medium text-text-secondary hover:bg-background"
+            className="min-h-[38px] rounded-[10px] border border-border bg-surface px-3.5 py-1.5 text-xs font-semibold text-text-secondary transition hover:bg-background hover:text-ink"
           >
             Reset Filter
           </button>
         </div>
       </section>
 
+      {/* Banner Informasi CoSpace (Jujur & Informatif - Mockup 3.1) */}
+      <section className="rounded-[20px] bg-gradient-to-r from-terracotta to-terracotta-hover p-5 text-white">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <p className="font-heading text-base font-bold">
+              Ruangan terverifikasi, booking aman
+            </p>
+            <p className="mt-0.5 text-xs text-white/90 sm:text-sm">
+              Jadwal ketersediaan diperbarui real-time · Pembayaran instan via Midtrans · Check-in praktis dengan QR Code.
+            </p>
+          </div>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3.5 py-1.5 text-xs font-semibold text-white">
+            <span className="h-2 w-2 rounded-full bg-white" />
+            100% Owner Terverifikasi
+          </span>
+        </div>
+      </section>
+
       {errorMsg && (
         <div
           role="alert"
-          className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-danger bg-danger-surface p-3 text-sm text-danger-text"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-danger/30 bg-danger-surface p-3.5 text-sm text-danger-text"
         >
           <span>{errorMsg}</span>
           <button
             type="button"
             onClick={() => void fetchRooms(0, false)}
-            className="min-h-[44px] rounded-lg border border-danger bg-surface px-3 py-1 text-xs font-semibold text-danger-text"
+            className="min-h-[38px] rounded-[10px] border border-danger/40 bg-surface px-3 py-1 text-xs font-semibold text-danger-text"
           >
             Coba Lagi
           </button>
@@ -256,17 +308,17 @@ export function RoomCatalog({
       )}
 
       {loading && rooms.length === 0 ? (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {[1, 2, 3].map((i) => (
             <div
               key={i}
-              className="h-64 animate-pulse rounded-xl border border-border bg-surface"
+              className="h-72 animate-pulse rounded-[18px] border border-border bg-surface"
             />
           ))}
         </div>
       ) : rooms.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-border bg-surface p-10 text-center">
-          <p className="text-base font-semibold text-text-primary">
+        <div className="rounded-[18px] border border-dashed border-border bg-surface p-10 text-center">
+          <p className="font-heading text-base font-bold text-ink">
             Tidak ada ruangan yang sesuai kriteria
           </p>
           <p className="mt-1 text-sm text-text-secondary">
@@ -275,63 +327,111 @@ export function RoomCatalog({
           <button
             type="button"
             onClick={resetFilters}
-            className="mt-4 min-h-[44px] rounded-lg bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground"
+            className="font-heading mt-4 min-h-[44px] rounded-[12px] bg-terracotta px-5 py-2 text-sm font-semibold text-accent-foreground hover:bg-terracotta-hover"
           >
             Tampilkan Semua Ruangan
           </button>
         </div>
       ) : (
         <>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {rooms.map((room) => (
               <Link
                 key={room.id}
                 href={`/rooms/${room.id}`}
-                className="group flex flex-col overflow-hidden rounded-xl border border-border bg-surface shadow-sm transition hover:border-primary"
+                className="group flex flex-col overflow-hidden rounded-[18px] border border-border bg-surface transition-all duration-150 hover:border-teal/40 hover:shadow-[0_6px_20px_rgba(30,58,95,0.06)]"
               >
-                <div className="aspect-video w-full bg-background">
+                <div
+                  className={`relative aspect-[16/10] w-full bg-gradient-to-br ${getRoomGradient(
+                    room.type
+                  )}`}
+                >
                   {room.photo_url ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
                       src={room.photo_url}
                       alt={room.name}
-                      className="h-full w-full object-cover"
+                      className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.02]"
                     />
                   ) : (
-                    <div className="flex h-full items-center justify-center text-xs font-medium text-text-secondary">
-                      CoSpace Room
+                    <div className="flex h-full items-center justify-center text-white/45">
+                      <svg
+                        aria-hidden="true"
+                        className="h-9 w-9"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.6"
+                      >
+                        <rect x="3" y="3" width="18" height="18" rx="3" />
+                        <circle cx="8.5" cy="8.5" r="1.5" />
+                        <path d="m21 15-5-5L5 21" />
+                      </svg>
                     </div>
                   )}
+                  <span className="absolute left-3 top-3 rounded-full bg-surface px-3 py-1 text-[11px] font-semibold text-navy">
+                    {formatRoomTypeLabel(room.type)}
+                  </span>
                 </div>
 
-                <div className="flex flex-1 flex-col p-4">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="rounded-full bg-info-surface px-2.5 py-0.5 text-xs font-semibold text-info-text">
-                      {formatRoomTypeLabel(room.type)}
-                    </span>
-                    <span className="text-xs font-medium text-secondary">
-                      {room.city}
-                    </span>
-                  </div>
-
-                  <h3 className="mt-2 text-base font-bold text-primary group-hover:underline">
+                <div className="flex flex-1 flex-col p-5">
+                  <h3 className="font-heading text-base font-bold text-ink transition group-hover:text-terracotta">
                     {room.name}
                   </h3>
-                  {room.profiles?.business_name && (
-                    <p className="text-xs font-medium text-text-secondary">
-                      {room.profiles.business_name}
-                    </p>
-                  )}
+                  <p className="mt-1 flex items-center gap-1 text-xs text-text-secondary">
+                    <svg
+                      aria-hidden="true"
+                      className="h-3.5 w-3.5 shrink-0 text-teal"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                    >
+                      <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+                      <circle cx="12" cy="10" r="3" />
+                    </svg>
+                    <span className="truncate">
+                      {room.city}
+                      {room.profiles?.business_name
+                        ? ` · ${room.profiles.business_name}`
+                        : ""}
+                    </span>
+                  </p>
 
-                  <div className="mt-auto flex items-baseline justify-between border-t border-border pt-3">
-                    <span className="text-base font-bold text-accent">
+                  {Array.isArray(room.facilities) &&
+                    room.facilities.length > 0 && (
+                      <div className="mt-3 flex flex-wrap gap-1.5">
+                        {room.facilities.slice(0, 3).map((fac, idx) => (
+                          <span
+                            key={`${room.id}-fac-${idx}`}
+                            className="rounded-[8px] bg-teal/10 px-2.5 py-0.5 text-[11px] font-medium text-teal"
+                          >
+                            {fac}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+
+                  <div className="mt-auto flex items-baseline justify-between border-t border-border pt-4">
+                    <span className="font-heading text-base font-bold text-terracotta">
                       {formatRupiah(Number(room.price))}
-                      <span className="text-xs font-normal text-text-secondary">
+                      <span className="font-sans text-xs font-normal text-text-secondary">
                         /jam
                       </span>
                     </span>
-                    <span className="text-xs text-text-secondary">
-                      Kapasitas {room.capacity} org
+                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-ink">
+                      <svg
+                        aria-hidden="true"
+                        className="h-3.5 w-3.5 text-text-secondary"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                      >
+                        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                        <circle cx="9" cy="7" r="4" />
+                      </svg>
+                      {room.capacity} orang
                     </span>
                   </div>
                 </div>
@@ -345,7 +445,7 @@ export function RoomCatalog({
                 type="button"
                 disabled={loading}
                 onClick={() => void fetchRooms(offset + PAGE_SIZE, true)}
-                className="min-h-[44px] rounded-lg border border-border bg-surface px-6 py-2 text-sm font-semibold text-primary hover:bg-background disabled:opacity-60"
+                className="font-heading min-h-[44px] rounded-[12px] border border-border bg-surface px-6 py-2 text-sm font-semibold text-ink transition hover:bg-background disabled:opacity-60"
               >
                 {loading ? "Memuat..." : "Muat Lebih Banyak"}
               </button>

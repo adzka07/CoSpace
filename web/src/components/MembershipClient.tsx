@@ -142,11 +142,13 @@ export function MembershipClient({
         </div>
       )}
 
-      {/* Keanggotaan Saya */}
+      {/* Keanggotaan Saya — Kartu Digital Premium Navy-Teal (Mockup 3.4) */}
       <section className="space-y-3">
-        <h2 className="text-lg font-bold text-primary">Keanggotaan Saya</h2>
+        <h2 className="font-heading text-lg font-bold text-ink">
+          Keanggotaan Saya
+        </h2>
         {memberships.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-border bg-surface p-6 text-sm text-text-secondary">
+          <div className="rounded-[18px] border border-dashed border-border bg-surface p-6 text-sm text-text-secondary">
             Anda belum memiliki paket membership aktif. Pilih paket di bawah untuk bergabung.
           </div>
         ) : (
@@ -156,31 +158,66 @@ export function MembershipClient({
               return (
                 <article
                   key={m.id}
-                  className="rounded-xl border border-border bg-surface p-5 shadow-sm"
+                  className={`relative overflow-hidden rounded-[20px] p-6 ${
+                    isActive
+                      ? "bg-gradient-to-br from-navy to-teal text-white"
+                      : "border border-border bg-surface text-ink"
+                  }`}
                 >
-                  <div className="flex items-center justify-between gap-2">
+                  {isActive && (
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/10"
+                    />
+                  )}
+                  <div className="relative flex items-center justify-between gap-2">
                     <span
-                      className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                      className={`text-[11px] font-semibold uppercase tracking-wider ${
+                        isActive ? "text-white/80" : "text-text-secondary"
+                      }`}
+                    >
+                      COSPACE MEMBER
+                    </span>
+                    <span
+                      className={`rounded-full px-3 py-1 text-xs font-semibold ${
                         isActive
-                          ? "bg-success-surface text-success-text"
+                          ? "bg-white/20 text-white"
                           : "bg-disabled-surface text-disabled-text"
                       }`}
                     >
-                      {isActive ? "✓ Aktif" : "○ Kedaluwarsa"}
-                    </span>
-                    <span className="text-xs font-medium text-secondary">
-                      {m.profiles?.business_name ?? "Coworking Space"}
+                      {isActive ? "Aktif" : "Kedaluwarsa"}
                     </span>
                   </div>
-                  <h3 className="mt-2 text-base font-bold text-primary">
+                  <h3
+                    className={`font-heading relative mt-3 text-xl font-bold ${
+                      isActive ? "text-white" : "text-ink"
+                    }`}
+                  >
                     {m.membership_packages?.name ?? "Paket Membership"}
                   </h3>
-                  <p className="mt-1 text-xs text-text-secondary">
-                    Berlaku hingga{" "}
-                    <strong>
-                      {formatTanggalIndonesia(`${m.end_date}T00:00:00+07:00`)}
-                    </strong>
+                  <p
+                    className={`relative mt-0.5 text-xs ${
+                      isActive ? "text-white/80" : "text-text-secondary"
+                    }`}
+                  >
+                    {m.profiles?.business_name ?? "Coworking Space"}
                   </p>
+                  <div className="relative mt-6">
+                    <p
+                      className={`text-[11px] ${
+                        isActive ? "text-white/75" : "text-text-secondary"
+                      }`}
+                    >
+                      Berlaku sampai
+                    </p>
+                    <p
+                      className={`font-heading text-sm font-bold ${
+                        isActive ? "text-white" : "text-ink"
+                      }`}
+                    >
+                      {formatTanggalIndonesia(`${m.end_date}T00:00:00+07:00`)}
+                    </p>
+                  </div>
                 </article>
               );
             })}
@@ -188,56 +225,81 @@ export function MembershipClient({
         )}
       </section>
 
-      {/* Pilihan Paket */}
+      {/* Pilihan Paket (Mockup 3.4 + Bagian 6 Grid 3 Kolom) */}
       <section className="space-y-3">
-        <h2 className="text-lg font-bold text-primary">
-          Paket Membership Tersedia
+        <h2 className="font-heading text-lg font-bold text-ink">
+          Paket Tersedia
         </h2>
         {packages.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-border bg-surface p-6 text-sm text-text-secondary">
+          <div className="rounded-[18px] border border-dashed border-border bg-surface p-6 text-sm text-text-secondary">
             Belum ada paket membership yang tersedia saat ini.
           </div>
         ) : (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {packages.map((pkg) => (
-              <article
-                key={pkg.id}
-                className="flex flex-col rounded-xl border border-border bg-surface p-5 shadow-sm"
-              >
-                <p className="text-xs font-semibold text-secondary">
-                  {pkg.profiles?.business_name ?? "Coworking Space"}
-                </p>
-                <h3 className="mt-1 text-lg font-bold text-primary">
-                  {pkg.name}
-                </h3>
-                <p className="mt-2 text-2xl font-bold text-accent">
-                  {formatRupiah(Number(pkg.price))}
-                  <span className="text-xs font-normal text-text-secondary">
-                    {" "}
-                    / {pkg.duration_days} hari
-                  </span>
-                </p>
-
-                {Array.isArray(pkg.benefits) && pkg.benefits.length > 0 && (
-                  <ul className="mt-3 space-y-1 text-xs text-text-secondary">
-                    {pkg.benefits.map((b, idx) => (
-                      <li key={`${pkg.id}-ben-${idx}`}>✓ {b}</li>
-                    ))}
-                  </ul>
-                )}
-
-                <button
-                  type="button"
-                  disabled={purchasingId === pkg.id}
-                  onClick={() => void handleBuyOrRenew(pkg.id)}
-                  className="mt-auto min-h-[44px] w-full rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary-hover disabled:opacity-60"
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {packages.map((pkg) => {
+              const isOwnedActive = memberships.some(
+                (m) => m.status === "aktif" && m.package_id === pkg.id
+              );
+              return (
+                <article
+                  key={pkg.id}
+                  className={`flex flex-col rounded-[18px] border p-5 transition-all duration-150 ${
+                    isOwnedActive
+                      ? "border-teal bg-teal/5"
+                      : "border-border bg-surface hover:border-teal/40 hover:shadow-[0_6px_20px_rgba(30,58,95,0.06)]"
+                  }`}
                 >
-                  {purchasingId === pkg.id
-                    ? "Memproses..."
-                    : "Beli / Perpanjang"}
-                </button>
-              </article>
-            ))}
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-xs font-semibold text-teal">
+                      {pkg.profiles?.business_name ?? "Coworking Space"}
+                    </p>
+                    {isOwnedActive && (
+                      <span className="rounded-full bg-success-surface px-2.5 py-0.5 text-[11px] font-semibold text-success-text">
+                        ✓ Aktif
+                      </span>
+                    )}
+                  </div>
+                  <h3 className="font-heading mt-1.5 text-lg font-bold text-ink">
+                    {pkg.name}
+                  </h3>
+                  <p className="font-heading mt-2 text-2xl font-bold text-terracotta">
+                    {formatRupiah(Number(pkg.price))}
+                    <span className="font-sans text-xs font-normal text-text-secondary">
+                      {" "}
+                      / {pkg.duration_days} hari
+                    </span>
+                  </p>
+
+                  {Array.isArray(pkg.benefits) && pkg.benefits.length > 0 && (
+                    <ul className="mt-3 space-y-1.5 text-xs text-text-secondary">
+                      {pkg.benefits.map((b, idx) => (
+                        <li key={`${pkg.id}-ben-${idx}`} className="flex items-center gap-1.5">
+                          <span className="text-teal">✓</span>
+                          <span>{b}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+
+                  <button
+                    type="button"
+                    disabled={purchasingId === pkg.id}
+                    onClick={() => void handleBuyOrRenew(pkg.id)}
+                    className={`font-heading mt-5 min-h-[44px] w-full rounded-[12px] px-4 py-2 text-sm font-semibold transition disabled:opacity-60 ${
+                      isOwnedActive
+                        ? "border border-terracotta bg-surface text-terracotta hover:bg-terracotta/5"
+                        : "bg-terracotta text-accent-foreground shadow-[0_2px_8px_rgba(194,87,26,0.22)] hover:bg-terracotta-hover"
+                    }`}
+                  >
+                    {purchasingId === pkg.id
+                      ? "Memproses..."
+                      : isOwnedActive
+                        ? "Perpanjang Paket"
+                        : "Pilih Paket"}
+                  </button>
+                </article>
+              );
+            })}
           </div>
         )}
       </section>

@@ -154,17 +154,17 @@ export function OwnerPackagesManager({
     <div className="mx-auto max-w-6xl space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 className="text-xl font-bold text-primary">
+          <h1 className="font-heading text-[22px] font-bold text-ink">
             Kelola Paket Membership
-          </h2>
-          <p className="text-sm text-text-secondary">
+          </h1>
+          <p className="mt-0.5 text-sm text-text-secondary">
             Atur paket keanggotaan, harga, durasi, dan benefit untuk member Anda.
           </p>
         </div>
         <button
           type="button"
           onClick={openCreate}
-          className="min-h-[44px] rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary-hover"
+          className="font-heading min-h-[44px] rounded-[12px] bg-terracotta px-5 py-2 text-sm font-semibold text-accent-foreground shadow-[0_2px_8px_rgba(194,87,26,0.22)] transition hover:bg-terracotta-hover"
         >
           + Tambah Paket
         </button>
@@ -288,7 +288,7 @@ export function OwnerPackagesManager({
               <button
                 type="submit"
                 disabled={saving}
-                className="min-h-[44px] rounded-lg bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary-hover disabled:opacity-60"
+                className="font-heading min-h-[44px] rounded-[12px] bg-terracotta px-5 py-2 text-sm font-semibold text-accent-foreground transition hover:bg-terracotta-hover disabled:opacity-60"
               >
                 {saving ? "Menyimpan..." : "Simpan Paket"}
               </button>
@@ -298,37 +298,37 @@ export function OwnerPackagesManager({
       )}
 
       {packages.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-border bg-surface p-10 text-center">
-          <p className="text-base font-semibold text-text-primary">
+        <div className="rounded-[18px] border border-dashed border-border bg-surface p-10 text-center">
+          <p className="font-heading text-base font-bold text-ink">
             Belum ada paket membership
           </p>
         </div>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {packages.map((pkg) => (
             <article
               key={pkg.id}
-              className="flex flex-col rounded-xl border border-border bg-surface p-5 shadow-sm"
+              className="flex flex-col rounded-[18px] border border-border bg-surface p-5 transition-all duration-150 hover:border-teal/40 hover:shadow-[0_6px_20px_rgba(30,58,95,0.06)]"
             >
               <div className="flex items-center justify-between gap-2">
                 <span
-                  className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                  className={`rounded-full px-3 py-1 text-xs font-semibold ${
                     pkg.is_active
                       ? "bg-success-surface text-success-text"
                       : "bg-disabled-surface text-disabled-text"
                   }`}
                 >
-                  {pkg.is_active ? "✓ Aktif" : "○ Nonaktif"}
+                  {pkg.is_active ? "Aktif" : "Nonaktif"}
                 </span>
-                <span className="text-xs text-text-secondary">
+                <span className="rounded-full bg-background px-2.5 py-0.5 text-xs font-medium text-text-secondary">
                   {pkg.duration_days} hari
                 </span>
               </div>
 
-              <h3 className="mt-2 text-lg font-bold text-primary">
+              <h3 className="font-heading mt-3 text-base font-bold text-ink">
                 {pkg.name}
               </h3>
-              <p className="mt-1 text-xl font-bold text-accent">
+              <p className="font-heading mt-1 text-xl font-bold text-terracotta">
                 {formatRupiah(Number(pkg.price))}
               </p>
 
