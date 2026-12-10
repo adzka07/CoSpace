@@ -44,7 +44,9 @@ void main() {
     expect(room.facilities.length, 2);
   });
 
-  testWidgets('LoginScreen renders OTP login form', (WidgetTester tester) async {
+  testWidgets('LoginScreen renders email/password, Google, and register flow', (
+    WidgetTester tester,
+  ) async {
     final controller = AuthController();
     await tester.pumpWidget(
       MaterialApp(
@@ -56,6 +58,14 @@ void main() {
     expect(find.text('CoSpace'), findsOneWidget);
     expect(find.text('Pengguna'), findsOneWidget);
     expect(find.text('Owner Ruang'), findsOneWidget);
-    expect(find.text('Kirim Kode OTP'), findsOneWidget);
+    expect(find.text('Kata Sandi'), findsOneWidget);
+    expect(find.text('Lanjutkan & Kirim OTP'), findsOneWidget);
+    expect(find.text('Masuk dengan Google'), findsOneWidget);
+    expect(find.text('Belum punya akun?'), findsOneWidget);
+
+    // Pindah ke tab Owner Ruang dan pastikan tautan Buat akun Owner muncul
+    await tester.tap(find.text('Owner Ruang'));
+    await tester.pumpAndSettle();
+    expect(find.text('Buat akun Owner'), findsOneWidget);
   });
 }

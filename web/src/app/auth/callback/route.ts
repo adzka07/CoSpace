@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = request.nextUrl;
   const code = searchParams.get("code");
+  const roleParam = searchParams.get("role");
   const nextParam = searchParams.get("next");
   const safeNext =
     nextParam && nextParam.startsWith("/") && !nextParam.startsWith("//")
@@ -26,6 +27,11 @@ export async function GET(request: NextRequest) {
     .select("login_type, verification_status")
     .eq("id", data.user.id)
     .single();
+
+  if (roleParam === "owner" && profile?.login_type !== "owner") {
+    await supabase.auth.signOut();
+    return NextResponse.redirect(`${origin}/login?error=owner_no_rooms`);
+  }
 
   if (profile?.login_type === "owner") {
     const ownerDest =
